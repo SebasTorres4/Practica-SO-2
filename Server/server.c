@@ -7,6 +7,7 @@
 #include <unistd.h>
 #include <pthread.h>
 #include <string.h>
+#include <signal.h>
 #include "../Common/protocolo.h"
 #include "../Common/csv_search.h"
 
@@ -15,6 +16,14 @@
 #define RECV_RET_SIN_DATOS -1
 #define RECV_RET_ERROR -2
 #define SEND_RET_ERROR -1
+
+static volatile sig_atomic_t detener = 0;
+
+static void manejar_sigint(int senal)
+{
+    (void)senal;
+    detener = 1;
+}
 
 static void error(const char *msg)
 {
@@ -70,6 +79,7 @@ void *atender_cliente(void *arg)
 {
     // cada hilo recibe su propia copia del descriptor
     int fd_cliente = (int)(intptr_t)arg;
+    printf("Atendiendo al cliente con fd %d\n", fd_cliente);
     while (1)
     {
         mensaje_t consulta;
@@ -124,6 +134,7 @@ void *atender_cliente(void *arg)
         }
     }
     close(fd_cliente); // único punto de salida: siempre se libera el descriptor
+    printf("Cliente con fd %d desconectado\n", fd_cliente);
     return NULL;
 }
 
@@ -181,6 +192,7 @@ int main(int argc, char const *argv[])
     {
         error("El socket no pudo escuchar\n");
     }
+    
 
     // crear un nuevo thread cada que se acepta un cliente para atenderlo
     while (1)
@@ -188,7 +200,13 @@ int main(int argc, char const *argv[])
         int fd_cliente = accept(fd_servidor, NULL, NULL);
         if (fd_cliente < 0)
         {
-            perror("Un cliente no pudo ser aceptado\n");
+            if (errno == EINTR && detener)
+                break;
+
+            if (errno == EINTR)
+                continue;
+
+            perror("Un cliente no pudo ser aceptado");
             continue;
         }
 
@@ -216,5 +234,7 @@ int main(int argc, char const *argv[])
         }
     }
 
+    close(fd_servidor);
+    printf("\nServidor cerrado\n");
     return 0;
 }
