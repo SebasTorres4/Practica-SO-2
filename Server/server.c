@@ -93,7 +93,7 @@ void *atender_cliente(void *arg)
         if (consulta.tipo == MSG_CONSULTA)
         { // realizar consulta y guardar resultado
             total = buscar_registros(
-                "DataSet/housing.csv",
+                "Dataset/housing.csv",
                 consulta.criterio,
                 consulta.param1,
                 consulta.param2,
