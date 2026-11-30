@@ -3,11 +3,9 @@ CFLAGS  = -Wall -Wextra -g
 LDFLAGS = -pthread
 BIN     = bin
 
-# Carpeta base: dejar vacia si el codigo queda en la raiz del repositorio
-BASE         = Practica-2
-COMMON_DIR   = $(BASE)/Common
-SERVIDOR_DIR = $(BASE)/Server
-CLIENTE_DIR  = $(BASE)/Client
+COMMON_DIR   = Common
+SERVIDOR_DIR = Server
+CLIENTE_DIR  = Client
 
 COMMON_SRC = $(wildcard $(COMMON_DIR)/*.c)
 COMMON_HDR = $(wildcard $(COMMON_DIR)/*.h)
